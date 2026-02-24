@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-haven-bg: #FAF8F5;
+  --color-haven-surface: #F5F0E8;
+  --color-haven-border: #E8E0D4;
+  --color-haven-text: #2C2520;
+  --color-haven-text-soft: #6B5E52;
+  --color-haven-text-muted: #9C8E80;
+  --color-haven-sage: #5B7A5E;
+  --color-haven-sage-dark: #476149;
+  --color-haven-sage-light: #EFF5F0;
+  --color-haven-terracotta: #C2614B;
+  --color-haven-golden: #B8963E;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-journal: 'Merriweather', Georgia, serif;
+
+  --animate-fade-in: fade-in 0.3s ease-in-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-haven-bg);
+  color: var(--color-haven-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
