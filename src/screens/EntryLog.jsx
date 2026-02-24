@@ -4,11 +4,12 @@ import { useJournal } from '../context/JournalContext';
 import { MOODS } from '../lib/constants';
 import PageShell from '../components/layout/PageShell';
 import Button from '../components/ui/Button';
+import Spinner from '../components/ui/Spinner';
 import EntryCard from '../components/entries/EntryCard';
 
 export default function EntryLog() {
   const navigate = useNavigate();
-  const { entries, resetSession } = useJournal();
+  const { entries, entriesLoading, entriesError, resetSession } = useJournal();
   const [expandedId, setExpandedId] = useState(null);
   const [moodFilter, setMoodFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest');
@@ -47,7 +48,17 @@ export default function EntryLog() {
         </Button>
       </div>
 
-      {entries.length === 0 ? (
+      {/* Loading state */}
+      {entriesLoading ? (
+        <div className="flex items-center justify-center py-16">
+          <Spinner />
+        </div>
+      ) : entriesError ? (
+        <div className="text-center py-16 space-y-4">
+          <p className="text-haven-terracotta">{entriesError}</p>
+          <Button onClick={() => window.location.reload()}>Try again</Button>
+        </div>
+      ) : entries.length === 0 ? (
         <div className="text-center py-16 space-y-4">
           <p className="text-haven-text-muted">No entries yet.</p>
           <Button onClick={handleNewEntry}>

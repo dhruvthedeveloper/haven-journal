@@ -12,6 +12,8 @@ export default function JournalEntry() {
   const { formatTime } = useTimer();
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
   const [affirmation] = useState(() =>
     AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)]
   );
@@ -29,9 +31,11 @@ export default function JournalEntry() {
     return null;
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    setSaving(true);
+    setSaveError(null);
+
     const entry = {
-      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       mood: {
         category: session.mood.key,
@@ -49,8 +53,15 @@ export default function JournalEntry() {
       entry: text,
       wordCount,
     };
-    saveEntry(entry);
-    setSaved(true);
+
+    try {
+      await saveEntry(entry);
+      setSaved(true);
+    } catch (err) {
+      setSaveError(err.message || 'Failed to save. Your text is safe — try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleWriteAnother = () => {
@@ -101,6 +112,13 @@ export default function JournalEntry() {
         />
       </div>
 
+      {/* Error banner */}
+      {saveError && (
+        <div className="bg-haven-terracotta/10 border border-haven-terracotta/30 rounded-lg px-4 py-2 mb-3">
+          <p className="text-sm text-haven-terracotta">{saveError}</p>
+        </div>
+      )}
+
       {/* Footer */}
       <div className="flex items-center justify-between pt-4 border-t border-haven-border mt-auto">
         <div className="text-xs text-haven-text-muted space-y-0.5">
@@ -109,10 +127,10 @@ export default function JournalEntry() {
         </div>
         <Button
           onClick={handleSave}
-          disabled={text.trim().length === 0}
-          className={text.trim().length === 0 ? 'opacity-50 cursor-not-allowed' : ''}
+          disabled={text.trim().length === 0 || saving}
+          className={text.trim().length === 0 || saving ? 'opacity-50 cursor-not-allowed' : ''}
         >
-          Save Entry
+          {saving ? 'Saving…' : 'Save Entry'}
         </Button>
       </div>
     </PageShell>
